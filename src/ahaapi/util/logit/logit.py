@@ -191,7 +191,7 @@ def get_file_handler():
     file_format, _, date_format = get_formats()
 
     log_path = Path(
-        os.getenv("LOG_FILE_PATH", "log/aha.log")
+        os.environ.get("LOG_FILE_PATH", "log/aha.log")
     )
 
     if not log_path.is_absolute():
@@ -227,11 +227,11 @@ def get_email_handler():
     if not env_bool("LOG_EMAIL_ENABLED", False):
         return None
 
-    host = os.getenv("LOG_EMAIL_HOST", "").strip()
-    sender = os.getenv("LOG_EMAIL_FROM", "").strip()
+    host = os.environ.get("LOG_EMAIL_HOST", "").strip()
+    sender = os.environ.get("LOG_EMAIL_FROM", "").strip()
     recipients = [
         address.strip()
-        for address in os.getenv("LOG_EMAIL_TO", "").split(",")
+        for address in os.environ.get("LOG_EMAIL_TO", "").split(",")
         if address.strip()
     ]
 
@@ -242,8 +242,8 @@ def get_email_handler():
         )
 
     port = env_int("LOG_EMAIL_PORT", 587)
-    username = os.getenv("LOG_EMAIL_USERNAME", "").strip()
-    password = os.getenv("LOG_EMAIL_PASSWORD", "")
+    username = os.environ.get("LOG_EMAIL_USERNAME", "").strip()
+    password = os.environ.get("LOG_EMAIL_PASSWORD", "")
 
     use_tls = env_bool("LOG_EMAIL_USE_TLS", True)
 

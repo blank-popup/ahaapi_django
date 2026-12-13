@@ -47,7 +47,7 @@ def load_environment(environment: str) -> None:
 
 def env_bool(name: str, default: bool = False) -> bool:
     """Read a boolean environment variable."""
-    value = os.getenv(name)
+    value = os.environ.get(name)
 
     if value is None:
         return default
@@ -57,7 +57,7 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 def env_int(name: str, default: int) -> int:
     """Read an integer environment variable."""
-    value = os.getenv(name)
+    value = os.environ.get(name)
 
     if value is None or not value.strip():
         return default
@@ -69,7 +69,7 @@ def env_int(name: str, default: int) -> int:
 
 def env_level(name: str, default: str) -> int:
     """Convert a logging level name to its numeric value."""
-    value = os.getenv(name, default).upper()
+    value = os.environ.get(name, default).upper()
     level = logging.getLevelNamesMapping().get(value)
 
     if not isinstance(level, int):
