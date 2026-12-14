@@ -55,6 +55,10 @@ INSTALLED_APPS = [
     "rest_framework",
     "django_filters",
     "drf_spectacular",
+
+    # Custom command-line management commands
+    "ahaapi.util.django",
+
 ]
 
 MIDDLEWARE = [
