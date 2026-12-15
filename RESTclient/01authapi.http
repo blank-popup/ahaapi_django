@@ -1,0 +1,109 @@
+# uv run python manage.py makemigrations
+# uv run python manage.py migrate
+# uv run python manage.py createsuperuser
+# PowerShell -ExecutionPolicy Bypass -File .\run_development.ps1
+
+@baseUrl = http://127.0.0.1:8000
+@apiPrefix = {{baseUrl}}/ahaapi
+@username = {{$dotenv API_USER}}
+@password = {{$dotenv API_PASS}}
+
+
+#### Authentication API
+@authenticationPrefix = {{apiPrefix}}/v1/authentication
+### 1. Obtain JWT Token
+# @name jwt
+POST {{authenticationPrefix}}/token/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+
+### 2. Refresh JWT Token
+POST {{authenticationPrefix}}/token/refresh/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "refresh": "{{jwt.response.body.$.refresh}}"
+}
+
+
+### 3. Verify JWT Token
+POST {{authenticationPrefix}}/token/verify/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "token": "{{jwt.response.body.$.access}}"
+}
+
+
+#### Authorization API
+@authorizationPrefix = {{apiPrefix}}/v1/authorization
+### 1. Get current user permissions
+GET {{authorizationPrefix}}/me/permissions/
+Authorization: Bearer {{jwt.response.body.$.access}}
+
+
+### 2. Get role list
+GET {{authorizationPrefix}}/roles/
+Authorization: Bearer {{jwt.response.body.$.access}}
+
+
+### 3. Create role
+POST {{authorizationPrefix}}/roles/
+Authorization: Bearer {{jwt.response.body.$.access}}
+Content-Type: application/json
+
+{
+    "name": "manager"
+}
+
+
+### 4. Assign role to user
+POST {{authorizationPrefix}}/users/roles/
+Authorization: Bearer {{jwt.response.body.$.access}}
+Content-Type: application/json
+
+{
+    "user_id": 3,
+    "role_name": "manager"
+}
+
+
+### 5. Assign permission to role
+POST {{authorizationPrefix}}/roles/permissions/
+Authorization: Bearer {{jwt.response.body.$.access}}
+Content-Type: application/json
+
+{
+    "role_name": "manager",
+    "permission_code": "auth.view_user"
+}
+
+
+### 6. Revoke role from user
+DELETE {{authorizationPrefix}}/users/roles/
+Authorization: Bearer {{jwt.response.body.$.access}}
+Content-Type: application/json
+
+{
+    "user_id": 3,
+    "role_name": "manager"
+}
+
+
+### 7. Revoke permission from role
+DELETE {{authorizationPrefix}}/roles/permissions/
+Authorization: Bearer {{jwt.response.body.$.access}}
+Content-Type: application/json
+
+{
+    "role_name": "manager",
+    "permission_code": "auth.view_user"
+}

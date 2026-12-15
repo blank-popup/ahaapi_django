@@ -37,6 +37,19 @@ urlpatterns = [
         name="redoc",
     ),
 
+    # System APIs
+    path(
+        "ahaapi/v1/authentication/",
+        include("ahaapi.api.system.authentication.urls"),
+    ),
+    path(
+        "ahaapi/v1/authorization/",
+        include(
+            "ahaapi.api.system.authorization.urls"
+        ),
+    ),
+
+    # Dev APIs
     path("ahaapi/v1/dev/",
         include("ahaapi.api.devapi.urls")
     ),

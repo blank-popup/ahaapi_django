@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from ahaapi.util.env.environment import load_environment
@@ -45,6 +46,11 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    # This app must be listed first to ensure its database configuration
+    # and initialization are applied before other apps are loaded.
+    "ahaapi.util.db.apps.DatabaseConfig",
+
+    # Django applications
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -52,13 +58,19 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # Third-party applications
     "rest_framework",
+    "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "django_filters",
     "drf_spectacular",
 
     # Custom command-line management commands
     "ahaapi.util.django",
 
+    # AhaAPI System
+    "ahaapi.api.system.authentication.apps.AuthenticationConfig",
+    "ahaapi.api.system.authorization.apps.AuthorizationConfig",
 ]
 
 MIDDLEWARE = [
@@ -164,6 +176,29 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
     ],
+}
+
+SIMPLE_JWT = {
+    # Token expiration
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+
+    # Refresh token rotation
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+
+    # Authentication header
+    "AUTH_HEADER_TYPES": ("Bearer",),
+
+    # User identification
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
+
+    # Signing key
+    "SIGNING_KEY": os.environ.get(
+        "AHAAPI_SIGNING_KEY",
+        "django-insecure-development-only-key",
+    ),
 }
 
 SPECTACULAR_SETTINGS = {
